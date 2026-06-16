@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌦️ RainCast — AI Rainfall Prediction</title>
+  <meta name="description" content="Real-time rainfall prediction powered by Machine Learning. Get AI-based rain forecasts for any city worldwide." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="weather-clear">
+
+<!-- ── Animated Background Layer ── -->
+<div class="bg-layer" id="bgLayer">
+  <div class="bg-gradient" id="bgGradient"></div>
+  <div class="particles" id="particles"></div>
+  <div class="sun-orb" id="sunOrb"></div>
+  <div class="cloud-layer" id="cloudLayer"></div>
+</div>
+
+<!-- ── App Shell ── -->
+<div class="app-shell">
+
+  <!-- ── Top Bar ── -->
+  <header class="top-bar">
+    <div class="logo">
+      <span class="logo-icon">🌦️</span>
+      <span class="logo-text">RainCast <span class="logo-ai">AI</span></span>
+    </div>
+    <div class="header-right">
+      <div class="model-badge">🤖 Random Forest · AUC 0.81</div>
+      <button class="info-btn" id="infoToggle" title="About this app">ℹ</button>
+    </div>
+  </header>
+
+  <!-- ── Main Content ── -->
+  <main class="main-content">
+
+    <!-- ── Left Panel: Search + Weather Card ── -->
+    <div class="left-panel">
+
+      <!-- Search Bar -->
+      <div class="search-section">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="citySearch"
+            class="search-input"
+            placeholder="Search city…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="search-clear" id="searchClear" title="Clear">✕</button>
+        </div>
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+
+      <!-- Current Weather Card -->
+      <div class="weather-card" id="weatherCard">
+        <div class="wc-location">
+          <span class="wc-pin">📍</span>
+          <span id="wcCity">Select a City</span>
+          <span class="wc-dot">·</span>
+          <span id="wcCountry">—</span>
+        </div>
+        <div class="wc-time" id="wcTime">—</div>
+
+        <div class="wc-main">
+          <div class="wc-weather-icon" id="wcWeatherIcon">🌤️</div>
+          <div class="wc-temp-block">
+            <div class="wc-temp" id="wcTemp">—°</div>
+            <div class="wc-feels">Feels like <span id="wcFeels">—°C</span></div>
+            <div class="wc-desc" id="wcDesc">Choose a location</div>
+          </div>
+        </div>
+
+        <div class="wc-stats">
+          <div class="wc-stat">
+            <div class="wcs-icon">💧</div>
+            <div class="wcs-val" id="wcHumidity">—%</div>
+            <div class="wcs-lbl">Humidity</div>
+          </div>
+          <div class="wc-stat">
+            <div class="wcs-icon">💨</div>
+            <div class="wcs-val" id="wcWind">— km/h</div>
+            <div class="wcs-lbl">Wind</div>
+          </div>
+          <div class="wc-stat">
+            <div class="wcs-icon">🔵</div>
+            <div class="wcs-val" id="wcPressure">— hPa</div>
+            <div class="wcs-lbl">Pressure</div>
+          </div>
+          <div class="wc-stat">
+            <div class="wcs-icon">☁️</div>
+            <div class="wcs-val" id="wcCloud">—/8</div>
+            <div class="wcs-lbl">Cloud</div>
+          </div>
+        </div>
+
+        <div class="wc-rain-bar">
+          <span class="wc-rain-label">🌧️ Today's Rainfall</span>
+          <div class="wc-rain-track">
+            <div class="wc-rain-fill" id="wcRainFill" style="width:0%"></div>
+          </div>
+          <span class="wc-rain-val" id="wcRainVal">0 mm</span>
+        </div>
+      </div>
+
+      <!-- Quick City Pills -->
+      <div class="quick-cities">
+        <span class="qc-label">Quick Pick:</span>
+        <div class="qc-pills" id="quickPills"></div>
+      </div>
+
+    </div>
+
+    <!-- ── Right Panel: Prediction + Details ── -->
+    <div class="right-panel">
+
+      <!-- Prediction Card -->
+      <div class="pred-card" id="predCard">
+        <div class="pred-header">
+          <span class="pred-title">Tomorrow's Forecast</span>
+          <span class="pred-badge" id="predBadge">AI Prediction</span>
+        </div>
+
+        <!-- Idle State -->
+        <div class="pred-idle" id="predIdle">
+          <div class="pred-idle-icon">🌐</div>
+          <div class="pred-idle-text">Select a city to get your<br/>AI rain forecast</div>
+          <div class="pred-idle-sub">Powered by Random Forest ML</div>
+        </div>
+
+        <!-- Loading -->
+        <div class="pred-loading" id="predLoading" style="display:none">
+          <div class="pred-spinner"></div>
+          <div>Analyzing weather patterns…</div>
+        </div>
+
+        <!-- Result -->
+        <div class="pred-result" id="predResult" style="display:none">
+          <div class="pred-result-icon" id="predResultIcon">🌧️</div>
+          <div class="pred-result-label" id="predResultLabel">Rain Tomorrow</div>
+
+          <!-- Probability Gauge -->
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 200 120">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#22d3ee"/>
+                  <stop offset="100%" stop-color="#3b82f6"/>
+                </linearGradient>
+              </defs>
+              <!-- Background arc -->
+              <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke-width="14" stroke-linecap="round"/>
+              <!-- Fill arc -->
+              <path class="gauge-fill" id="gaugeFill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke-width="14" stroke-linecap="round"/>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-pct" id="gaugePct">0%</div>
+              <div class="gauge-sub">Rain Probability</div>
+            </div>
+          </div>
+
+          <div class="pred-detail-pills" id="predDetailPills"></div>
+        </div>
+      </div>
+
+      <!-- Advanced Details Accordion -->
+      <div class="detail-card" id="detailCard" style="display:none">
+        <button class="detail-toggle" id="detailToggle">
+          <span>⚙️ Adjust Weather Inputs</span>
+          <span class="detail-arrow" id="detailArrow">▼</span>
+        </button>
+        <div class="detail-body" id="detailBody" style="display:none">
+          <form id="adjustForm">
+            <div class="adj-grid">
+              <div class="adj-field">
+                <label>🌡️ Min Temp (°C)</label>
+                <input type="number" id="adj_MinTemp" step="0.1" />
+              </div>
+              <div class="adj-field">
+                <label>🌡️ Max Temp (°C)</label>
+                <input type="number" id="adj_MaxTemp" step="0.1" />
+              </div>
+              <div class="adj-field">
+                <label>🌧️ Rainfall (mm)</label>
+                <input type="number" id="adj_Rainfall" step="0.1" min="0" />
+              </div>
+              <div class="adj-field">
+                <label>💧 Evaporation (mm)</label>
+                <input type="number" id="adj_Evaporation" step="0.1" min="0" />
+              </div>
+              <div class="adj-field">
+                <label>☀️ Sunshine (hrs)</label>
+                <input type="number" id="adj_Sunshine" step="0.1" min="0" max="24" />
+              </div>
+              <div class="adj-field">
+                <label>🧭 Wind Direction</label>
+                <select id="adj_WindDir">
+                  <option>N</option><option>NNE</option><option>NE</option><option>ENE</option>
+                  <option>E</option><option>ESE</option><option>SE</option><option>SSE</option>
+                  <option>S</option><option>SSW</option><option>SW</option><option>WSW</option>
+                  <option>W</option><option>WNW</option><option>NW</option><option>NNW</option>
+                </select>
+              </div>
+              <div class="adj-field">
+                <label>💨 Wind Speed (km/h)</label>
+                <input type="number" id="adj_WindSpeed" step="1" min="0" />
+              </div>
+              <div class="adj-field">
+                <label>💦 Humidity (%)</label>
+                <input type="number" id="adj_Humidity" step="1" min="0" max="100" />
+              </div>
+              <div class="adj-field">
+                <label>🔵 Pressure (hPa)</label>
+                <input type="number" id="adj_Pressure" step="0.1" />
+              </div>
+              <div class="adj-field">
+                <label>☁️ Cloud Cover (0–8)</label>
+                <input type="number" id="adj_Cloud" step="1" min="0" max="8" />
+              </div>
+              <div class="adj-field">
+                <label>🌡️ Temp @ 3pm (°C)</label>
+                <input type="number" id="adj_Temp" step="0.1" />
+              </div>
+              <div class="adj-field">
+                <label>🌦️ Rain Today?</label>
+                <select id="adj_RainToday">
+                  <option value="0">No</option>
+                  <option value="1">Yes</option>
+                </select>
+              </div>
+            </div>
+            <div class="adj-threshold">
+              <label>🎯 Decision Threshold: <strong id="adjThreshVal">0.50</strong></label>
+              <input type="range" id="adj_Threshold" min="0.1" max="0.9" step="0.05" value="0.50"
+                     oninput="document.getElementById('adjThreshVal').textContent=parseFloat(this.value).toFixed(2)" />
+            </div>
+            <button type="submit" class="btn-recalc" id="recalcBtn">🔄 Re-calculate Prediction</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Model Performance Mini Card -->
+      <div class="model-card" id="modelCard">
+        <div class="mc-title">📊 Model Performance</div>
+        <div class="mc-stats" id="mcStats">
+          <div class="mc-stat"><div class="mc-val" id="mc_acc">—</div><div class="mc-lbl">Accuracy</div></div>
+          <div class="mc-stat"><div class="mc-val" id="mc_auc">—</div><div class="mc-lbl">AUC-ROC</div></div>
+          <div class="mc-stat"><div class="mc-val" id="mc_f1">—</div><div class="mc-lbl">F1 Score</div></div>
+          <div class="mc-stat"><div class="mc-val" id="mc_prec">—</div><div class="mc-lbl">Precision</div></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <span>🌦️ RainCast AI · Random Forest ML</span>
+    <span class="footer-sep">·</span>
+    <a href="/docs" target="_blank">Swagger API</a>
+    <span class="footer-sep">·</span>
+    <a href="/api/health" target="_blank">Health</a>
+  </footer>
+</div>
+
+<!-- Info Modal -->
+<div class="modal-overlay" id="infoModal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>About RainCast AI</h2>
+      <button class="modal-close" onclick="document.getElementById('infoModal').style.display='none'">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>RainCast AI uses a <strong>Random Forest Classifier</strong> tuned with GridSearchCV to predict whether it will rain tomorrow based on current meteorological data.</p>
+      <div class="modal-table-wrap">
+        <table class="modal-table">
+          <tr><td>Algorithm</td><td>Random Forest (200 trees)</td></tr>
+          <tr><td>Tuning</td><td>GridSearchCV · 3-fold CV · 36 combos</td></tr>
+          <tr><td>Features</td><td>32 encoded weather features</td></tr>
+          <tr><td>Train/Test Split</td><td>80% / 20%</td></tr>
+          <tr><td>Accuracy</td><td>75.27%</td></tr>
+          <tr><td>AUC-ROC</td><td>0.8064</td></tr>
+        </table>
+      </div>
+      <div class="api-endpoints">
+        <div class="ep-title">API Endpoints</div>
+        <code>POST /api/predict</code>
+        <code>GET  /api/metrics</code>
+        <code>GET  /api/health</code>
+        <code>GET  /docs  (Swagger UI)</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

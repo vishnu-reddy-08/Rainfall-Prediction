@@ -1,0 +1,15 @@
+{
+  "base_accuracy": 0.754,
+  "best_cv_accuracy": 0.7674,
+  "test_accuracy": 0.7527,
+  "auc_roc": 0.8064,
+  "best_params": {
+    "max_depth": 20,
+    "max_features": "sqrt",
+    "min_samples_split": 5,
+    "n_estimators": 200
+  },
+  "n_train": 3280,
+  "n_test": 821,
+  "n_features": 32
+}
